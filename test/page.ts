@@ -1,15 +1,15 @@
 // The page's side of test.ts. `install` runs inside the page (test.ts sends its source), so it is self-contained: it
-// reads the page through window.hloverview and leaves window.checks. Each check returns { name, ok, detail }; moments and
+// reads the page through window.halflife2d and leaves window.checks. Each check returns { name, ok, detail }; moments and
 // spots return screen points for test.ts to move a real mouse to.
 import type { debug } from "../src/map/engine.ts";
 import type { Actor } from "../src/read/actors.ts";
 
-declare const hloverview: typeof debug;
+declare const halflife2d: typeof debug;
 export interface Result { name: string; ok: boolean; detail: string }
 export interface Target { what: string; x: number; y: number; title: string }
 
 export function install() {
-  const m = hloverview, s = m.state;
+  const m = halflife2d, s = m.state;
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   const result = (name: string, ok: unknown, detail: unknown = ""): Result => ({ name, ok: !!ok, detail: String(detail) });
   const client = (x: number, y: number) => { const r = m.canvas.getBoundingClientRect(); return { x: r.left + x, y: r.top + y }; };

@@ -11,7 +11,7 @@ export function Header() {
   const folder = useRef<HTMLInputElement>(null);
   return (
     <header>
-      <img className="logo" src="icon.svg" alt="hloverview" />
+      <img className="logo" src="icon.svg" alt="halflife2d" />
       <Picker label="Find a run" runs={runs} value={chosen} onChange={run => open(run)} className="field run">
         <span>{chosen ? title(chosen.name) : "Choose a run"}</span><Icon name="updown" />
       </Picker>

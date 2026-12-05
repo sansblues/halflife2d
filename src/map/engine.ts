@@ -69,7 +69,7 @@ export function start() {
 
 // Runs given to the page join the list, and the newest opens.
 export function add(runs: Run[]) {
-  if (!runs.length) return set({ notice: { title: "No demos there", text: "hloverview reads Half-Life demos, `.dem` files.", closable: true } });
+  if (!runs.length) return set({ notice: { title: "No demos there", text: "halflife2d reads Half-Life demos, `.dem` files.", closable: true } });
   set({ runs: [...runs, ...state.runs.filter(r => !runs.some(n => n.name === r.name))] });
   open(runs[0]);
 }
@@ -129,7 +129,7 @@ async function openSegment(i: number, playingOn = false) {
   if (segment !== mine) return;
   const level = levels[mine.map];
   legendFor();
-  set({ notice: level ? null : { title: `No map ${mine.map}`, text: "hloverview has Half-Life's own maps, and this isn't one of them." } });
+  set({ notice: level ? null : { title: `No map ${mine.map}`, text: "halflife2d has Half-Life's own maps, and this isn't one of them." } });
   frame(); tick();
 }
 

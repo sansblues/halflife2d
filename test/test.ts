@@ -1,4 +1,4 @@
-// hloverview's tests: what it reads from demos and maps, checked against facts, and the built page driven like a person would.
+// halflife2d's tests: what it reads from demos and maps, checked against facts, and the built page driven like a person would.
 //
 // usage: pnpm test   with, optionally, DEMOS (a demos folder with the ghost run and a cut-off one), STEAM (a Steam legacy
 // valve folder with lambda.dem) and DUMPS (the engine's own entity dumps for lambda.dem); checks that need them skip without.
@@ -199,18 +199,18 @@ function grouping() {
 }
 
 // The built page, driven through Chrome's DevTools protocol: real mouse events, console errors caught. It is served as
-// GitHub Pages serves it, under /hloverview/, and the ghost's demos under /ghost/.
+// GitHub Pages serves it, under /halflife2d/, and the ghost's demos under /ghost/.
 async function page() {
   const Types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
   const server = http.createServer((request, response) => {
     const url = decodeURIComponent(new URL(request.url!, "http://localhost").pathname);
-    const [root, rest] = url.startsWith("/hloverview/") ? [path.join(Here, "../dist"), url.slice(12) || "index.html"] : url.startsWith("/ghost/") && Demos ? [path.join(Demos, Ghost), url.slice(7)] : ["", ""];
+    const [root, rest] = url.startsWith("/halflife2d/") ? [path.join(Here, "../dist"), url.slice(12) || "index.html"] : url.startsWith("/ghost/") && Demos ? [path.join(Demos, Ghost), url.slice(7)] : ["", ""];
     const file = path.resolve(root, rest);
     if (!root || !file.startsWith(root) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) { response.writeHead(404).end(); return; }
     response.writeHead(200, { "content-type": Types[path.extname(file)] ?? "application/octet-stream" });
     fs.createReadStream(file).pipe(response);
   }).listen(8123);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "hloverview-chrome-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "halflife2d-chrome-"));
   const chrome = spawn("google-chrome", ["--headless=new", "--disable-gpu", "--remote-debugging-port=9333", "--window-size=1440,900", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
   try {
     let target: { webSocketDebuggerUrl: string } | null = null;
@@ -236,8 +236,8 @@ async function page() {
     };
     const mouse = (type: string, x: number, y: number) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", clickCount: type === "mouseMoved" ? 0 : 1 });
     await send("Runtime.enable"); await send("Log.enable");
-    await send("Page.navigate", { url: "http://localhost:8123/hloverview/" });
-    await run(`(async () => { while (!window.hloverview?.segment) await new Promise(r => setTimeout(r, 200)); await Promise.all(Object.values(hloverview.reading)); })()`);
+    await send("Page.navigate", { url: "http://localhost:8123/halflife2d/" });
+    await run(`(async () => { while (!window.halflife2d?.segment) await new Promise(r => setTimeout(r, 200)); await Promise.all(Object.values(halflife2d.reading)); })()`);
     await run(`(${install})()`);   // the checks that read the page's own state; Node has already stripped their types
 
     for (const result of await run<Result[]>("checks.data()")) check(result.name, result.ok, result.detail);
@@ -262,7 +262,7 @@ async function page() {
     await mouse("mouseMoved", spots.route.x, spots.route.y);
     check("the route shows its card", await run("checks.card()") === "route");
     await mouse("mousePressed", spots.route.x, spots.route.y); await mouse("mouseReleased", spots.route.x, spots.route.y);
-    const went = await run<number>("hloverview.state.now");
+    const went = await run<number>("halflife2d.state.now");
     check("a click on the route goes to that moment", Math.abs(went - spots.route.time) < 1e-6, `${went} vs ${spots.route.time}`);
 
     for (const result of await run<Result[]>("checks.playback()")) check(result.name, result.ok, result.detail);
@@ -274,7 +274,7 @@ async function page() {
     } else skip("the ghost", "DEMOS");
 
     check("the playhead marks where the run is", await run("checks.playhead()"));
-    check("a minute boundary reads 1:00.000", await run("hloverview.clock(59.9996)") === "1:00.000");
+    check("a minute boundary reads 1:00.000", await run("halflife2d.clock(59.9996)") === "1:00.000");
     check("at every load, everything from before it ends", await run("checks.loads()"));
     check("no errors or warnings in the page's console", !errors.length, errors.slice(0, 3).join(" | "));
   } finally {
